@@ -130,13 +130,16 @@ sudo make create_databases
 
 ## Branding
 
-Branding (headers and footers of DSpace web interface) is done by cloning LINDAT Common Theme git repository at @https://redmine.ms.mff.cuni.cz/lindat/lindat-common.git@ to directory defined by configuration variable @lindat.common.theme@ in @$DSPACE_SOURCE_DIRECTORY/config/local.conf@. This directory is then symlinked to directory defined by @${ufal.dspace.dir}/webapps/xmlui/themes/UFAL/lib/lindat@.
+Branding (headers and footers of DSpace web interface) is done by cloning LINDAT Common Theme git repository at `https://redmine.ms.mff.cuni.cz/lindat/lindat-common.git` to directory defined by configuration variable `lindat.common.theme` in `$DSPACE_SOURCE_DIRECTORY/config/local.conf`. This directory is then symlinked to directory defined by `${ufal.dspace.dir}/webapps/xmlui/themes/UFAL/lib/lindat`.
+```
+  git clone https://redmine.ms.mff.cuni.cz/lindat/lindat-common.git DIRECTORY_FROM_LOCAL_CONF
+```
 
-This is done automatically as a part of @postinstall@ target in @$DSPACE_SOURCE_DIRECTORY/scripts/makefile@ which is run as a part of the deployment process.
+This is done automatically as a part of `postinstall` target in `$DSPACE_SOURCE_DIRECTORY/scripts/makefile` which is run as a part of the deployment process.
 
 This mechanism ensures, that the instance is always using the latest branding and the branding can be updated independently in the installation directory after the deploy.
 
-## Compilation and Deployment of Dspace
+## Compilation and Deployment of DSpace
 
 ### Interesting fields in dspace.cfg
 
