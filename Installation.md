@@ -81,7 +81,7 @@ Also check all remaining variables, see notes below::
 
 ### Update Tomcat Configuration
 
-Add the following configuration in the @/etc/tomcat6/server.xml@ file inside the element Host.
+Add the following configuration in the `/etc/tomcat6/server.xml` file inside the element Host.
 
 ```
 <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="true" xmlValidation="false" xmlNamespaceAware="false">
@@ -117,6 +117,10 @@ Add the following in the `/etc/apache2/sites-enabled/https-tomcat6` (or ssl-dspa
 
 ### Create DSpace and Utilities Database
 
+* Create user dspace 
+```
+  sudo -u postgres createuser --username=postgres --no-superuser --pwprompt dspace
+```
 * Skip this step if the databases already exists
 
 ```
