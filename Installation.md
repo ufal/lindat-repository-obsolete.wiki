@@ -38,7 +38,7 @@ cd $DSPACE_SOURCE_DIRECTORY/config
 cp local.conf.dist local.conf
 ```
 
-Update the @local.conf@ file and provide the required values (**list should be updated!**):
+Update the `local.conf` file and provide the required values (**list should be updated!**):
 
 |Property Name|Property Value|*Comments|
 |-------------|--------------|---------|
@@ -102,7 +102,7 @@ If the directories do not match the installation directory, you have to create l
 
 ### Update Apache Configuration
 
-Add the following in the @/etc/apache2/sites-enabled/https-tomcat6@ (or ssl-dspace.conf) file inside the <VirtualHost> element *in case your path is not caught by the LocationMatch*.
+Add the following in the `/etc/apache2/sites-enabled/https-tomcat6` (or ssl-dspace.conf) file inside the <VirtualHost> element *in case your path is not caught by the LocationMatch*.
 
 ```
 <Location /$DSPACE_INSTANCE_NAME/xmlui/shibboleth-login>
