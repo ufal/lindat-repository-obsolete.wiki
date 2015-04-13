@@ -51,9 +51,9 @@ cp $DSPACE_WORKSPACE/config/local.conf.dist $DSPACE_WORKSAPCE/sources/local.prop
 
 Update the `local.properties` file and provide the required values (**list should be updated!**):
 
-|Property Name|Property Value|*Comments|
-|-------------|--------------|---------|
-|lr.dspace.hostname|The url of your dspace instance. e.g. @ufal-point-dev.ms.mff.cuni.cz@ | DSpace host name - should match base URL.  Do not include protocol i.e. http or https and do not include port, this is only the name of server. Also do not use localhost because using this property some external links will be generated|
+| Property Name | Property Value | *Comments |
+| ------------- | -------------- | --------- |
+| lr.dspace.hostname | The url of your dspace instance. e.g. @ufal-point-dev.ms.mff.cuni.cz@ | DSpace host name - should match base URL.  Do not include protocol i.e. http or https and do not include port, this is only the name of server. Also do not use localhost because using this property some external links will be generated |
 |lr.dspace.baseUrl|The base URL of the dspace instance. e.g. @http://ufal-point-dev.ms.mff.cuni.cz:8080/$DSPACE_INSTANCE_NAME@ | DSpace base URL.  the full url of the instance|
 |lr.database|Name of the database|The name of the database that you will use for your dspace instance. If the database is not created yet, this name will be used to create the new database. *Be careful with the trailing spaces in the name!* |
 |lr.db.username|User name to connect to database|This user should have read/write permissions on your database|
