@@ -7,57 +7,46 @@ The following variables will be used in the following text:
 ```
 export INSTITUTE=our_institute
 export DSPACE_INSTANCE_NAME=repository
-export DSPACE_SOURCE_DIRECTORY=/opt/repository/$INSTITUTE/sources/dspace
-export DSPACE_WORKSPACE=/opt/repository/$INSTITUTE/workspace
+export DSPACE_SOURCE_DIRECTORY=/opt/repository/$INSTITUTE/dspace
 export DSPACE_INSTALLATION_DIRECTORY=/opt/repository/$INSTITUTE/installations
 ```
 
-# Clone lindat-dspace from Git Repository
+# Clone DSpace 1.8.2 from Git Repository
 
-Clone the current version of DSpace from git repository, use (https://github.com/ufal/lindat-dspace.git) for read-only access.
-
-```
-git clone git@github.com:ufal/lindat-dspace.git $DSPACE_SOURCE_DIRECTORY
-```
-## Populate workspace
-
-To get the directory structure of old lindat-repository
+Clone the current version of DSpace from git repository, use (https://github.com/ufal/lindat-repository.git) for read-only access.
 
 ```
-cd $DSPACE_SOURCE_DIRECTORY/utilities/project_helpers
-./setup.sh $DSPACE_WORKSPACE
+git clone git@github.com:ufal/lindat-repository.git:/home/DATA/git/ufal_dl $DSPACE_SOURCE_DIRECTORY
 ```
 
 ## Update Configuration
 
 ### Update DSpace Configuration
 
-If the variables in `$DSPACE_WORKSPACE/config/template/variable.makefile` are not correct, copy the file to `$DSPACE_WORKSPACE/config/` and update them.
+If the variables in @$DSPACE_SOURCE_DIRECTORY/config/template/variable.makefile@ are not correct, copy the file to @$DSPACE_SOURCE_DIRECTORY/config/@ and update them.
 
 ```
-cd $DSPACE_WORKSPACE/config/
+cd $DSPACE_SOURCE_DIRECTORY/config/
 cp template/variable.makefile .
 vim variable.makefile
 ```
 
-Optionally create start/stop scripts to start/stop your server "stack" (apache, tomcat, postgres...)
-review `$DSPACE_WORKSPACE/scripts/start_stack_example.sh` and `$DSPACE_WORKSPACE/scripts/stop_stack_example.sh`. If you don't like what is in there create `$DSPACE_WORKSPACE/scripts/start_stack.sh` and `$DSPACE_WORKSPACE/scripts/stop_stack.sh` of your own. You might want to check another examples in `$DSPCAE_WORKSPACE/scripts/{start,stop}_stack_example.old`
-
-Create a copy of distribution config file inside `$DSPACE_WORKSAPCE/sources/` and name it @local.properties@
+Create a copy of distribution config file and name it @local.conf@
 
 ```
-cp $DSPACE_WORKSPACE/config/local.conf.dist $DSPACE_WORKSAPCE/sources/local.properties
+cd $DSPACE_SOURCE_DIRECTORY/config
+cp local.conf.dist local.conf
 ```
 
-Update the `local.properties` file and provide the required values (**list should be updated!**):
+Update the @local.conf@ file and provide the required values (**list should be updated!**):
 
-| Property Name | Property Value | *Comments |
-| ------------- | -------------- | --------- |
-| lr.dspace.hostname | The url of your dspace instance. e.g. @ufal-point-dev.ms.mff.cuni.cz@ | DSpace host name - should match base URL.  Do not include protocol i.e. http or https and do not include port, this is only the name of server. Also do not use localhost because using this property some external links will be generated |
+|Property Name|Property Value|*Comments|
+|-------------|--------------|---------|
+|lr.dspace.hostname|The url of your dspace instance. e.g. @ufal-point-dev.ms.mff.cuni.cz@ | DSpace host name - should match base URL.  Do not include protocol i.e. http or https and do not include port, this is only the name of server. Also do not use localhost because using this property some external links will be generated|
 |lr.dspace.baseUrl|The base URL of the dspace instance. e.g. @http://ufal-point-dev.ms.mff.cuni.cz:8080/$DSPACE_INSTANCE_NAME@ | DSpace base URL.  the full url of the instance|
 |lr.database|Name of the database|The name of the database that you will use for your dspace instance. If the database is not created yet, this name will be used to create the new database. *Be careful with the trailing spaces in the name!* |
 |lr.db.username|User name to connect to database|This user should have read/write permissions on your database|
-|lr.db.password|Password of the given user|Don't write the password in any other file and don't commit this local.properties file to remote repository|
+|lr.db.password|Password of the given user|Don't write the password in any other file and don't commit this local.conf file to remote repository|
 |lr.utilities.database|Name of the utilities database||
 |lr.dspace.dir|The installation directory of your instance||
 |lr.solr.log.server|Solr server address that your instance is using e.g. @http://ufal-point-dev.ms.mff.cuni.cz:8080/$DSPACE_INSTANCE_NAME/solr@||
@@ -92,7 +81,7 @@ Also check all remaining variables, see notes below::
 
 ### Update Tomcat Configuration
 
-Add the following configuration in the `/etc/tomcat6/server.xml` file inside the element Host.
+Add the following configuration in the @/etc/tomcat6/server.xml@ file inside the element Host.
 
 ```
 <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="true" xmlValidation="false" xmlNamespaceAware="false">
@@ -113,7 +102,7 @@ If the directories do not match the installation directory, you have to create l
 
 ### Update Apache Configuration
 
-Add the following in the `/etc/apache2/sites-enabled/https-tomcat6` (or ssl-dspace.conf) file inside the <VirtualHost> element *in case your path is not caught by the LocationMatch*.
+Add the following in the @/etc/apache2/sites-enabled/https-tomcat6@ (or ssl-dspace.conf) file inside the <VirtualHost> element *in case your path is not caught by the LocationMatch*.
 
 ```
 <Location /$DSPACE_INSTANCE_NAME/xmlui/shibboleth-login>
@@ -128,29 +117,22 @@ Add the following in the `/etc/apache2/sites-enabled/https-tomcat6` (or ssl-dspa
 
 ### Create DSpace and Utilities Database
 
-* Create user dspace 
-```
-  sudo -u postgres createuser --username=postgres --no-superuser --pwprompt dspace
-```
 * Skip this step if the databases already exists
 
 ```
-cd $DSPACE_WORKSPACE/scripts
+cd $DSPACE_SOURCE_DIRECTORY/scripts
 sudo make create_databases
 ```
 
 ## Branding
 
-Branding (headers and footers of DSpace web interface) is done by cloning LINDAT Common Theme git repository at `https://redmine.ms.mff.cuni.cz/lindat/lindat-common.git` to directory defined by configuration variable `lindat.common.theme` in `$DSPACE_WORKSPACE/sources/local.properties`. This directory is then symlinked to directory defined by `${ufal.dspace.dir}/webapps/xmlui/themes/UFAL/lib/lindat`.
-```
-  git clone https://redmine.ms.mff.cuni.cz/lindat/lindat-common.git DIRECTORY_FROM_LOCAL_CONF
-```
+Branding (headers and footers of DSpace web interface) is done by cloning LINDAT Common Theme git repository at @https://redmine.ms.mff.cuni.cz/lindat/lindat-common.git@ to directory defined by configuration variable @lindat.common.theme@ in @$DSPACE_SOURCE_DIRECTORY/config/local.conf@. This directory is then symlinked to directory defined by @${ufal.dspace.dir}/webapps/xmlui/themes/UFAL/lib/lindat@.
 
-This is done automatically as a part of `postinstall` target in `$DSPACE_WORKSPACE/scripts/makefile` which is run as a part of the deployment process.
+This is done automatically as a part of @postinstall@ target in @$DSPACE_SOURCE_DIRECTORY/scripts/makefile@ which is run as a part of the deployment process.
 
 This mechanism ensures, that the instance is always using the latest branding and the branding can be updated independently in the installation directory after the deploy.
 
-## Compilation and Deployment of DSpace
+## Compilation and Deployment of Dspace
 
 ### Interesting fields in dspace.cfg
 
@@ -212,13 +194,13 @@ Finally start/restart the server
 
 * If the server is not running
 ```
-cd $DSPACE_WORKSPACE/scripts
+cd $DSPACE_SOURCE_DIRECTORY/scripts
 sudo make start
 ```
 
 * If the server is running
 ```
-cd $DSPACE_WORKSPACE/scripts
+cd $DSPACE_SOURCE_DIRECTORY/scripts
 sudo make restart
 ```
 
@@ -229,7 +211,7 @@ Once the server starts the instance is ready to use.
 If any change is made to the local configuration and/or source code, redeploy needs to be done:
 
 ```
-cd $DSPACE_WORKSPACE/scripts
+cd $DSPACE_SOURCE_DIRECTORY/scripts
 sudo make deploy
 ```
 
@@ -339,7 +321,7 @@ sudo make stop_handle_server
 
 ### Logs
 
-The last compilation or installation logs can be accesses in the directory $DSPACE_WORSKPACE/logs
+The last compilation or installation logs can be accesses in the directory $DSPACE_SOURCE_DIRECTORY/logs
 
 ## Multiple Instances Dspace
 
@@ -376,7 +358,7 @@ The installed dspace can be accessed using @http://localhost/$DSPACE_INSTANCE_NA
 * The above code can be automatically inserted using the following target of makefile but you should rather do it manually for better control*
 
 ```
-cd $DSPACE_WORKSPACE/scripts
+cd $DSPACE_SOURCE_DIRECTORY/scripts
 sudo make add_virtual_host
 ```
 
